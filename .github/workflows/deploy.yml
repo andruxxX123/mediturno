@@ -1,0 +1,54 @@
+name: Publicar
+on:
+  push:
+    branches: [develop, main]
+  workflow_dispatch:
+    inputs:
+      rollback:
+        description: Recuperar la última versión sustituida de producción
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+  publicar:
+    name: Publicar ambiente
+    needs: build
+    if: >-
+      always() && !cancelled() &&
+      (needs.build.result == 'success' ||
+      (github.event_name == 'workflow_dispatch' && inputs.rollback && github.ref == 'refs/heads/main'))
+    concurrency:
+      group: publicacion-pages
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+      url: ${{ github.ref_name == 'main' && 'https://andruxxx123.github.io/mediturno-nube/' || 'https://andruxxx123.github.io/mediturno-nube/staging/' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - if: github.event_name == 'push'
+        uses: actions/download-artifact@v4
+        with:
+          name: landing
+          path: candidate
+      - name: Combinar la nueva versión con la vigente del otro ambiente
+        env:
+          ROLLBACK: ${{ github.event_name == 'workflow_dispatch' }}
+        run: bash scripts/publicar.sh preparar
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: state/public
+      - uses: actions/deploy-pages@v4
+      - name: Verificar salud, versión y URL antes de registrar la publicación
+        run: bash scripts/publicar.sh verificar
+
