@@ -51,7 +51,7 @@ Los jobs de PR tienen acceso de lectura. Para la publicación, GitHub emite un `
 ## Demostración y rollback
 
 1. Anota el SHA que devuelve producción. Abre Actions, los dos ambientes y ambos PR en pestañas separadas.
-2. Crea una rama real desde develop actualizado, por ejemplo `feature/aviso-telemedicina`. Cambia en `src/index.html` «Ejemplo de atención» por «Ejemplo de teleconsulta». Haz commit, push y PR a develop.
+2. Crea una rama real desde develop actualizado, por ejemplo `feature/aviso-telemedicina`. Cambia en `src/index.html` la etiqueta que encabeza la tarjeta de la cita por «Ejemplo de teleconsulta». Haz commit, push y PR a develop.
 3. Muestra el check Calidad, haz merge y abre staging. Comprueba el texto nuevo y el SHA en el pie. Contrasta con producción.
 4. Abre el PR de develop a main. Después de Calidad, haz merge. En **Actions → Publicar → Review deployments** selecciona **production → Approve and deploy**. Comprueba el cambio y el SHA en la URL de producción.
 5. Inicia el cronómetro. En **Actions → Publicar → Run workflow** elige **main** y deja activada la opción de rollback. Aprueba **production** inmediatamente. El job usa la copia anterior, omite el build y comprueba el SHA recuperado por HTTPS. Se requieren dos versiones de producción publicadas para tener una versión anterior.
