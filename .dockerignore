@@ -1,0 +1,7 @@
+**
+!src/
+!src/**
+!scripts/
+!scripts/build.js
+!package.json
+

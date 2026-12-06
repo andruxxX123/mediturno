@@ -1,0 +1,46 @@
+name: CI
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  calidad:
+    name: Calidad
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --audit-level=high
+      - name: Construir la imagen con el SHA
+        run: docker build --build-arg APP_VERSION="$GITHUB_SHA" -t mediturno:ci .
+      - name: Escanear el sistema y las bibliotecas de la imagen
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: mediturno:ci
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: false
+          scanners: vuln
+      - name: Probar el contenedor y extraer los archivos que se publicarán
+        run: |
+          set -euo pipefail
+          docker run -d --name landing --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 mediturno:ci
+          test "$(docker inspect -f '{{.Config.User}}' landing)" = "65534:65534"
+          curl --fail --retry 5 --retry-connrefused http://127.0.0.1:8080/health | jq -e --arg sha "$GITHUB_SHA" '.status=="ok" and .version==$sha'
+          mkdir site
+          docker cp landing:/srv/www/. site/
+          docker image ls mediturno:ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: landing
+          path: site/
+          retention-days: 14
+
