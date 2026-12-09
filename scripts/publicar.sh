@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Un solo publicador trabaja sobre el árbol de Pages a la vez.
-base=https://andruxxx123.github.io/mediturno-nube
+base=https://andruxxx123.github.io/mediturno
 if [[ "$1" == preparar ]]; then
   if git ls-remote --exit-code --heads origin site-state >/dev/null; then
     git fetch origin site-state
