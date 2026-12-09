@@ -61,5 +61,7 @@ Reserva 2 minutos para repositorio y pipeline, 3 para staging, 3 para producció
 
 ## Autoría y uso de IA
 
-Estudiante: Andrés Lugo. Se utilizó OpenAI Codex para proponer la arquitectura, preparar cálculos y material de defensa, implementar la landing y automatizar las pruebas y el despliegue. El historial distingue los commits realizados con esa asistencia. La defensa individual, la aprobación manual y la explicación de las decisiones corresponden al estudiante.
+**Andrés Lugo**
+
+Elegí el tema oscuro de MediTurno y aprobé los despliegues a producción en GitHub. Conté con el apoyo de OpenAI Codex para diseñar y costear la arquitectura, implementar la landing y su pipeline, y preparar la presentación.
 
