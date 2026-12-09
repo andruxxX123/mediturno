@@ -50,14 +50,14 @@ Los jobs de PR tienen acceso de lectura. Para la publicación, GitHub emite un `
 
 ## Demostración y rollback
 
-1. Anota el SHA que devuelve producción. Abre Actions, los dos ambientes y ambos PR en pestañas separadas.
-2. Crea una rama real desde develop actualizado, por ejemplo `feature/aviso-telemedicina`. Cambia en `src/index.html` la etiqueta que encabeza la tarjeta de la cita por «Ejemplo de teleconsulta». Haz commit, push y PR a develop.
+1. Anota el SHA que devuelve producción. Abre Actions y los dos ambientes en pestañas separadas.
+2. Crea una rama real desde develop actualizado, por ejemplo `feature/aviso-telemedicina`. Cambia en `src/index.html` el título «Medicina general» por «Consulta de medicina general». Haz commit, push y PR a develop.
 3. Muestra el check Calidad, haz merge y abre staging. Comprueba el texto nuevo y el SHA en el pie. Contrasta con producción.
 4. Abre el PR de develop a main. Después de Calidad, haz merge. En **Actions → Publicar → Review deployments** selecciona **production → Approve and deploy**. Comprueba el cambio y el SHA en la URL de producción.
 5. Inicia el cronómetro. En **Actions → Publicar → Run workflow** elige **main** y deja activada la opción de rollback. Aprueba **production** inmediatamente. El job usa la copia anterior, omite el build y comprueba el SHA recuperado por HTTPS. Se requieren dos versiones de producción publicadas para tener una versión anterior.
 6. Abre producción con `?v=SHA` para evitar una página en caché y comprueba el texto original. Verifica que `/health` devuelve exactamente el SHA anotado en el paso 1. Detén el cronómetro. Objetivo de evaluación: menos de cinco minutos. Registra la duración observada y el enlace al run. Para alinear el código con el sitio, revierte después el cambio visible mediante otro PR.
 
-Reserva 2 minutos para repositorio y pipeline, 3 para staging, 3 para producción y 2 para rollback. La primera mitad de la exposición dura 10 minutos. Los tiempos de cola de Actions y la propagación de Pages varían. Ensaya con la misma cuenta y conserva una ejecución completa como respaldo.
+Reserva 2 minutos para repositorio y pipeline, 3 para staging, 3 para producción y 2 para rollback. La primera mitad de la exposición dura 10 minutos. Los tiempos de cola de Actions y la propagación de Pages varían. Como respaldo, la [ejecución de rollback del 9 de diciembre](https://github.com/andruxxX123/mediturno-nube/actions/runs/48220995065) recuperó la versión anterior en 40 segundos, desde la orden hasta la verificación de salud.
 
 ## Autoría y uso de IA
 
