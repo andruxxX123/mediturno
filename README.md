@@ -4,7 +4,7 @@ En este proyecto de Computación en la Nube (INFO8002, UTEM) presento una arquit
 
 ## Material de mi evaluación
 
-Explico la carga, el recorrido de una reserva y los costos en la [presentación](docs/presentacion.pdf).
+Explico la carga, el recorrido de una reserva y los costos en la [presentación](docs/presentacion.pdf). El [diagrama de arquitectura](docs/arquitectura.pdf) muestra el recorrido de la reserva. La [guía de defensa y costos](docs/defensa-y-costos.pdf) detalla los supuestos y cálculos.
 
 Comparo dos cotizaciones de infraestructura para la misma demanda. Para calcular el costo operativo mensual sumo video, SMS y provisiones a cada subtotal. [A · São Paulo](https://calculator.aws/#/estimate?id=9954c65a7819bd6073a729850e9c4bbf5c9c967b) · [B · Virginia](https://calculator.aws/#/estimate?id=b54a7afa739eeafc5ad09ea8b727bd536fa3d518)
 
