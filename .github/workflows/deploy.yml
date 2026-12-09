@@ -31,7 +31,7 @@ jobs:
       id-token: write
     environment:
       name: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
-      url: ${{ github.ref_name == 'main' && 'https://andruxxx123.github.io/mediturno-nube/' || 'https://andruxxx123.github.io/mediturno-nube/staging/' }}
+      url: ${{ github.ref_name == 'main' && 'https://andruxxx123.github.io/mediturno/' || 'https://andruxxx123.github.io/mediturno/staging/' }}
     steps:
       - uses: actions/checkout@v6
         with:
