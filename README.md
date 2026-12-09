@@ -1,27 +1,35 @@
 # MediTurno
 
-Landing académica para la red de 15 centros del caso INFO8002, UTEM. Presenta la agenda, la ficha clínica y la telemedicina. La única información de salud que aparece en la demo es ilustrativa.
+En este proyecto de Computación en la Nube (INFO8002, UTEM) presento una arquitectura en AWS para los 15 centros de MediTurno. En la demostración publico una landing con datos ilustrativos de agenda, ficha clínica y telemedicina.
+
+## Material de mi evaluación
+
+Explico la carga, el recorrido de una reserva y los costos en la [presentación](docs/presentacion.pdf). Para seguir el caso de Fonasa uso el [diagrama de arquitectura](docs/arquitectura.pdf). En la [guía de defensa y costos](docs/defensa-y-costos.pdf) detallo mis supuestos y cómo paso de los subtotales a los costos completos. Puedo consultar mi [guion de 20 minutos](docs/guion.md) o abrir la [versión en PDF](docs/demostracion.pdf).
+
+Comparo dos cotizaciones de infraestructura para la misma demanda. Para calcular el costo operativo mensual sumo video, SMS y provisiones a cada subtotal. [A · São Paulo](https://calculator.aws/#/estimate?id=9954c65a7819bd6073a729850e9c4bbf5c9c967b) · [B · Virginia](https://calculator.aws/#/estimate?id=b54a7afa739eeafc5ad09ea8b727bd536fa3d518)
+
+## Dónde compruebo cada versión
 
 | Ambiente | Landing HTTPS | Comprobación de estado |
 |---|---|---|
-| Staging | [Ver staging](https://andruxxx123.github.io/mediturno-nube/staging/) | [health de staging](https://andruxxx123.github.io/mediturno-nube/staging/health) |
-| Producción | [Ver producción](https://andruxxx123.github.io/mediturno-nube/) | [health de producción](https://andruxxx123.github.io/mediturno-nube/health) |
+| Staging | [Ver staging](https://andruxxx123.github.io/mediturno/staging/) | [health de staging](https://andruxxx123.github.io/mediturno/staging/health) |
+| Producción | [Ver producción](https://andruxxx123.github.io/mediturno/) | [health de producción](https://andruxxx123.github.io/mediturno/health) |
 
 El pie muestra el SHA completo del commit desplegado. `/health` devuelve HTTP 200 y un JSON con `status` y `version`. En Pages las rutas son relativas a la base de cada ambiente.
 
 ## Ejecutar con Docker
 
-Desde la raíz del repositorio, con Docker y Compose instalados:
+Con Docker y Compose instalados, ejecuto este comando desde la raíz del repositorio.
 
 ```sh
 docker compose up --build
 ```
 
-Abre http://localhost:8080 y http://localhost:8080/health. Detén la ejecución con Ctrl+C. `docker compose down` retira el contenedor local.
+Abro http://localhost:8080 y compruebo http://localhost:8080/health. Detengo la ejecución con Ctrl+C. `docker compose down` retira el contenedor local.
 
 La primera etapa del Dockerfile usa Node para validar la versión y generar tres archivos estáticos. La segunda copia solo esos archivos a BusyBox y ejecuta httpd en el puerto 8080 con UID y GID 65534. El HEALTHCHECK usa wget dentro del contenedor. El contexto de construcción funciona por lista de inclusión. Compose monta el sistema de archivos en modo de solo lectura y quita las capacidades de Linux.
 
-Con Node 24, la ruta de desarrollo es `npm ci`, `npm run lint`, `npm test` y `npm run build`. La cobertura mide el módulo que genera el HTML versionado y la respuesta de salud. Siete pruebas comprueban contenido y contrato, incluida la reacción ante entradas inválidas. CI añade una prueba HTTP con la imagen real.
+Con Node 24 ejecuto, en orden, `npm ci`, `npm run lint`, `npm test` y `npm run build`. La cobertura mide el módulo que genera el HTML versionado y la respuesta de salud. Siete pruebas comprueban contenido y contrato, incluida la reacción ante entradas inválidas. CI añade una prueba HTTP con la imagen real.
 
 ## Flujo de entrega
 
@@ -40,28 +48,34 @@ flowchart TD
   R --> H2[HTTP 200 y SHA correcto]
 ```
 
-Las protecciones de `main` y `develop` exigen PR, check **Calidad** exitoso y rama actualizada. Se aplican a administradores. En esta evaluación individual la revisión humana ocurre en el environment **production**, con Andrés como revisor y autoaprobación permitida. Staging admite develop y producción admite main. GitHub almacena estos ajustes en el repositorio.
+Las protecciones de `main` y `develop` exigen PR, check **Calidad** exitoso y rama actualizada. Se aplican a administradores. En esta evaluación individual la revisión humana ocurre en el environment **production**, donde mi cuenta figura como revisora y puede aprobar su propio despliegue. Staging admite develop y producción admite main. GitHub almacena estos ajustes en el repositorio.
 
 La CI falla con menos de 70 % de cobertura en líneas, ramas o funciones, con vulnerabilidades altas o críticas en `npm audit` o Trivy, o con una imagen que no responde con la versión esperada. Dependabot revisa npm, Docker y GitHub Actions semanalmente. Cada merge reconstruye y verifica el SHA definitivo. El pipeline extrae de la imagen escaneada los archivos que entrega GitHub Pages. La plataforma clínica de la parte A requiere base de datos privada, cómputo y recuperación regional. La landing consiste en archivos públicos y aprovecha GitHub Pages gratuito.
 
 Los dos ambientes comparten el dominio y el publicador de Pages. Cada uno tiene su ruta y su versión. Un despliegue a staging copia sus archivos a `public/staging`. Producción escribe los tres archivos de la raíz tras su aprobación. Un control de concurrencia serializa el publicador y conserva la versión vigente del otro ambiente. La rama técnica `site-state` registra el contenido verificado. El directorio `previous` de esa rama queda fuera del árbol publicado y contiene la versión de producción inmediatamente anterior.
 
-Los jobs de PR tienen acceso de lectura. Para la publicación, GitHub emite un `GITHUB_TOKEN` temporal y una identidad OIDC con permisos de Pages. El repositorio no requiere tokens personales ni credenciales de AWS. Si el health check falla después de que Pages haya aceptado el artefacto, el job queda en rojo. Contrasta el SHA público con `site-state` y reejecuta la publicación autorizada antes de promover otra versión.
+Los jobs de PR tienen acceso de lectura. Para la publicación, GitHub emite un `GITHUB_TOKEN` temporal y una identidad OIDC con permisos de Pages. El repositorio no requiere tokens personales ni credenciales de AWS. Si el health check falla después de que Pages haya aceptado el artefacto, el job queda en rojo. Comparo el SHA público con `site-state` y reejecuto la publicación autorizada antes de promover otra versión.
 
 ## Demostración y rollback
 
-1. Anota el SHA que devuelve producción. Abre Actions y los dos ambientes en pestañas separadas.
-2. Crea una rama real desde develop actualizado, por ejemplo `feature/aviso-telemedicina`. Cambia en `src/index.html` el título «Medicina general» por «Consulta de medicina general». Haz commit, push y PR a develop.
-3. Muestra el check Calidad, haz merge y abre staging. Comprueba el texto nuevo y el SHA en el pie. Contrasta con producción.
-4. Abre el PR de develop a main. Después de Calidad, haz merge. En **Actions → Publicar → Review deployments** selecciona **production → Approve and deploy**. Comprueba el cambio y el SHA en la URL de producción.
-5. Inicia el cronómetro. En **Actions → Publicar → Run workflow** elige **main** y deja activada la opción de rollback. Aprueba **production** inmediatamente. El job usa la copia anterior, omite el build y comprueba el SHA recuperado por HTTPS. Se requieren dos versiones de producción publicadas para tener una versión anterior.
-6. Abre producción con `?v=SHA` para evitar una página en caché y comprueba el texto original. Verifica que `/health` devuelve exactamente el SHA anotado en el paso 1. Detén el cronómetro. Objetivo de evaluación: menos de cinco minutos. Registra la duración observada y el enlace al run. Para alinear el código con el sitio, revierte después el cambio visible mediante otro PR.
+1. Anoto la versión completa que devuelve producción en `/health` y el texto de la tarjeta que voy a cambiar.
+2. Creo una rama `feature/*` desde `develop`. En `src/index.html` cambio «Medicina general» por «Consulta de medicina general», guardo el commit y abro un PR hacia `develop`.
+3. Espero **Calidad**, fusiono y compruebo en staging el texto nuevo, el SHA del pie y la respuesta de salud. En producción todavía veo el texto anterior.
+4. Abro el PR de `develop` a `main`, espero los checks y fusiono. En **Actions → Publicar** abro el run de `main`. Cuando llega a **Waiting**, pulso **Review deployments**, marco **production** y pulso **Approve and deploy**. Verifico el texto nuevo y el SHA de producción.
+5. Inicio el cronómetro. En **Actions → Publicar → Run workflow** selecciono `main`, dejo marcada la recuperación y confirmo. Abro esa ejecución y vuelvo a aprobar **production**. El job usa los archivos de la versión anterior. Necesito dos versiones distintas publicadas con éxito en producción para hacer esta prueba.
+6. Detengo el cronómetro cuando producción devuelve HTTP 200 y el SHA inicial. Muestro también el título recuperado. Si el navegador conserva una copia, recargo con Ctrl+F5. Para conservar la reversión en futuras publicaciones, incorporo después la corrección al código mediante otro PR.
 
-Reserva 2 minutos para repositorio y pipeline, 3 para staging, 3 para producción y 2 para rollback. La primera mitad de la exposición dura 10 minutos. Los tiempos de cola de Actions y la propagación de Pages varían. Como respaldo, la [ejecución de rollback del 9 de diciembre](https://github.com/andruxxX123/mediturno-nube/actions/runs/48220995065) recuperó la versión anterior en 40 segundos, desde la orden hasta la verificación de salud.
+En PowerShell consulto la respuesta real de ambos ambientes.
+
+```powershell
+curl.exe -i https://andruxxx123.github.io/mediturno/staging/health
+curl.exe -i https://andruxxx123.github.io/mediturno/health
+```
+
+La meta de rollback es menos de cinco minutos, incluida mi aprobación. Como respaldo conservo la [ejecución de 40 segundos del repositorio de origen](https://github.com/andruxxX123/mediturno-nube/actions/runs/48220995065).
 
 ## Autoría y uso de IA
 
 **Andrés Lugo**
 
-Elegí el tema oscuro de MediTurno y aprobé los despliegues a producción en GitHub. Conté con el apoyo de OpenAI Codex para diseñar y costear la arquitectura, implementar la landing y su pipeline, y preparar la presentación.
-
+Elegí el tema oscuro, creé este repositorio y aprobé publicaciones en GitHub. Usé OpenAI Codex para elaborar el diseño y los cálculos, implementar la landing y el pipeline, y preparar la presentación.
