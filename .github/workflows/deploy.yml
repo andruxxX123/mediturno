@@ -68,7 +68,7 @@ jobs:
           done
           echo "::error::GitHub no listó el paquete $PAGES_ARTIFACT con ID $ARTIFACT_ID"
           exit 1
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ env.PAGES_ARTIFACT }}
       - name: Verificar salud, versión y URL antes de registrar la publicación
