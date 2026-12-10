@@ -9,5 +9,5 @@
     "test": "node --test --experimental-test-coverage --test-coverage-include=src/*.js --test-coverage-lines=70 --test-coverage-branches=70 --test-coverage-functions=70",
     "lint": "eslint src scripts test"
   },
-  "devDependencies": { "eslint": "^9.39.0" }
+  "devDependencies": { "eslint": "^10.16.0" }
 }
