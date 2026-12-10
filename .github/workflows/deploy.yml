@@ -25,7 +25,10 @@ jobs:
       group: publicacion-pages
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
+      actions: read
       contents: write
       pages: write
       id-token: write
@@ -46,9 +49,28 @@ jobs:
           ROLLBACK: ${{ github.event_name == 'workflow_dispatch' }}
         run: bash scripts/publicar.sh preparar
       - uses: actions/upload-pages-artifact@v4
+        id: paquete
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: state/public
+      - name: Esperar a que GitHub liste el paquete de este intento
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.paquete.outputs.artifact_id }}
+        run: |
+          set -eu
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT"
+          for espera in 1 2 4 8 12 16; do
+            if gh api "$endpoint" --jq '.artifacts[] | select(.expired == false) | .id' | grep -Fxq "$ARTIFACT_ID"; then
+              exit 0
+            fi
+            sleep "$espera"
+          done
+          echo "::error::GitHub no listó el paquete $PAGES_ARTIFACT con ID $ARTIFACT_ID"
+          exit 1
       - uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
       - name: Verificar salud, versión y URL antes de registrar la publicación
         run: bash scripts/publicar.sh verificar
 
